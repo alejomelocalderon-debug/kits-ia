@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://alejomelocalderon-debug.github.io/kits-ia/sitemap.xml
