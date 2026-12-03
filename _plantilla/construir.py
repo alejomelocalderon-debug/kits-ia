@@ -1,0 +1,232 @@
+#!/usr/bin/env python3
+"""Reconstruye index.html, afiliados.html y todos los artículos con el diseño actual.
+
+Uso (desde la raíz del repo):  python3 _plantilla/construir.py
+
+Para agregar un artículo nuevo: cree articulos/<slug>.html con <title>, <meta name="description">,
+el JSON-LD de tipo Article (con datePublished) y el texto entre <!--CUERPO--> y <!--/CUERPO-->
+(o en el formato antiguo, dentro de <article>). Luego ejecute este script: aplica el diseño,
+la foto, el botón de copiar y la tarjeta del kit, y agrega la guía a la página principal.
+"""
+import html, json, pathlib, re, sys
+sys.path.insert(0, str(pathlib.Path(__file__).parent))
+from partes import F, foto, head, pie, LIBRO, HOTMART, GUMROAD, AFILIADOS
+
+RAIZ = pathlib.Path(__file__).resolve().parent.parent
+
+# Foto y etiqueta por artículo (los nuevos sin entrada usan la foto por defecto)
+ARTS = {
+ "chatgpt-para-restaurantes": ("chef_sonrie", "Prompts"),
+ "whatsapp-business-restaurante": ("mesero_pago", "WhatsApp"),
+ "responder-resenas-google": ("atencion_mesa", "Reseñas"),
+ "temporada-navidad-fin-de-ano-restaurante": ("linternas", "Temporada"),
+ "costo-de-platos-con-ia": ("chef_decora", "Costos"),
+}
+ROTACION = ["plato_vino", "cocina_equipo", "parrilla", "carne", "salon_calido", "mesa_compartir", "chef_humo", "arepa"]
+
+ICON = {
+ "chat": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 10.5h7M8.5 13.5h4.5"/></svg>',
+ "rayo": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>',
+ "hoja": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 3v18"/></svg>',
+ "cal": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 15l2 2 4-4"/></svg>',
+ "check": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>',
+ "escudo": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 3.4 8.3 8 9 4.6-.7 8-4 8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>',
+}
+
+
+def leer_articulo(p):
+    s = p.read_text(encoding="utf-8")
+    titulo = re.search(r"<title>(.*?)</title>", s, re.S).group(1).replace(" · Atajo IA", "").strip()
+    desc = re.search(r'<meta name="description" content="(.*?)"', s, re.S).group(1)
+    ld = re.search(r'<script type="application/ld\+json">(.*?)</script>', s, re.S)
+    fecha = json.loads(ld.group(1)).get("datePublished", "") if ld else ""
+    m = re.search(r"<!--CUERPO-->(.*?)<!--/CUERPO-->", s, re.S)
+    if m:
+        cuerpo = m.group(1)
+    else:  # formato antiguo
+        cuerpo = re.search(r"<article>(.*?)</article>", s, re.S).group(1)
+        cuerpo = re.sub(r"<h1>.*?</h1>", "", cuerpo, count=1, flags=re.S)
+        cuerpo = re.sub(r'<div class="card"[^>]*>.*?</div>\s*$', "", cuerpo.strip(), flags=re.S)
+    return dict(slug=p.stem, titulo=titulo, desc=desc, fecha=fecha, cuerpo=cuerpo.strip(), ld=ld.group(1) if ld else "")
+
+
+def articulos():
+    arts = [leer_articulo(p) for p in sorted((RAIZ / "articulos").glob("*.html"))]
+    arts.sort(key=lambda a: a["fecha"], reverse=True)
+    libres = iter(ROTACION * 10)
+    for a in arts:
+        clave, etiqueta = ARTS.get(a["slug"], (None, "Guía"))
+        a["foto"] = F[clave or next(libres)]
+        a["etiqueta"] = etiqueta
+    return arts
+
+
+def tarjeta_guia(a, raiz):
+    return (f'<a class="guia" href="{raiz}articulos/{a["slug"]}.html"><img src="{foto(a["foto"], 700)}" alt="" loading="lazy">'
+            f'<div><small>{a["etiqueta"]}</small><h3>{a["titulo"]}</h3></div></a>')
+
+
+COPIAR_JS = """<script>
+document.querySelectorAll('article pre').forEach(function(pre){
+  var b=document.createElement('button');b.className='copiar';b.type='button';b.textContent='Copiar';
+  b.onclick=function(){var t=pre.innerText.replace(/Copiar$|¡Copiado!$/,'').trim();
+    (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){b.textContent='¡Copiado!';setTimeout(function(){b.textContent='Copiar'},1800)}).catch(function(){})};
+  pre.appendChild(b);});
+</script>"""
+
+
+def pagina_articulo(a, otros):
+    extra = f'<script type="application/ld+json">{a["ld"]}</script>\n' if a["ld"] else ""
+    rel = "".join(tarjeta_guia(o, "../") for o in otros[:3])
+    return (head(f'{a["titulo"]} · Atajo IA', a["desc"], "../", extra) +
+f'''<div class="art-hero"><img src="{foto(a["foto"], 1600)}" alt="">
+<div class="wrap"><p class="migas"><a href="../index.html#guias">Guías gratuitas</a> · {a["etiqueta"]}</p><h1>{a["titulo"]}</h1></div></div>
+<div class="wrap angosto"><article>
+<!--CUERPO-->
+{a["cuerpo"]}
+<!--/CUERPO-->
+<div class="cta-kit">{LIBRO}<div><h3>¿Quiere los 50 prompts completos y las 3 automatizaciones?</h3>
+<p>El Kit de IA para Restaurantes lo tiene todo listo para copiar y pegar, con hoja de costeo y plan de 7 días.</p>
+<a class="btn btn-oro" href="{HOTMART}">Ver el kit · USD 27</a></div></div>
+</article></div>
+<section class="crema2" style="padding:64px 0"><div class="wrap"><h2>Más guías gratuitas</h2><div class="guias">{rel}</div></div></section>
+{COPIAR_JS}
+''' + pie("../"))
+
+
+def index(arts):
+    ld = ('{"@context":"https://schema.org","@type":"Product","name":"Kit de IA para Restaurantes","brand":"Atajo IA",'
+          '"description":"50 prompts y 3 automatizaciones gratuitas con IA para restaurantes.",'
+          f'"image":"{foto(F["hero"], 1200)}",'
+          '"offers":{"@type":"Offer","price":"27","priceCurrency":"USD","url":"' + HOTMART + '"}}')
+    guias = "".join(tarjeta_guia(a, "") for a in arts)
+    ch = ICON["check"]
+    return (head("Kit de IA para Restaurantes · Atajo IA",
+                 "50 prompts listos y 3 automatizaciones gratuitas para que su restaurante responda WhatsApp, consiga reseñas y publique en redes con inteligencia artificial.",
+                 "", f'<script type="application/ld+json">{ld}</script>\n') +
+f'''<div class="hero"><img src="{foto(F["hero"], 2000)}" alt="Chef cocinando con fuego en la cocina de un restaurante" fetchpriority="high">
+<div class="wrap">
+<span class="eyebrow" style="color:var(--azafran)">Kit de IA para Restaurantes</span>
+<h1>Usted cocina. <em>La inteligencia artificial</em> atiende lo demás.</h1>
+<p>50 prompts listos para copiar y 3 automatizaciones paso a paso para responder WhatsApp al instante, conseguir más reseñas en Google y publicar todo el mes en redes. Sin saber de tecnología y sin pagar herramientas.</p>
+<div class="botones"><a class="btn" href="{HOTMART}">Quiero el kit por USD 27</a><a class="btn btn-sec" href="#incluye">Ver qué incluye</a></div>
+<ul class="chips"><li>{ch}Funciona con ChatGPT, Claude o Gemini gratis</li><li>{ch}Acceso inmediato</li><li>{ch}Garantía de 7 días</li></ul>
+</div></div>
+
+<section><div class="wrap">
+<div class="centro"><span class="eyebrow">El día a día de un restaurante</span>
+<h2>Tres tareas que le roban horas cada semana</h2>
+<p class="lead">El kit le da instrucciones listas para que la IA gratuita haga el primer borrador de cada una, y usted solo revise y publique.</p></div>
+<div class="trio">
+<div class="foto-card"><img src="{foto(F["mesero_pago"], 800)}" alt="Mesero atendiendo a clientes en un café" loading="lazy"><div><h3>Mensajes por responder</h3><p>Respuestas rápidas para WhatsApp Business con menú, horario, domicilios y reservas, siempre en su tono.</p></div></div>
+<div class="foto-card"><img src="{foto(F["atencion_mesa"], 800)}" alt="Mesero tomando el pedido de una pareja" loading="lazy"><div><h3>Reseñas sin contestar</h3><p>Respuestas personalizadas para reseñas de Google y un sistema con código QR para pedir reseñas a clientes felices.</p></div></div>
+<div class="foto-card"><img src="{foto(F["arepa"], 800)}" alt="Arepa rellena servida en un plato" loading="lazy"><div><h3>Redes sin publicar</h3><p>Un calendario de 30 días para Instagram, ideas de reels y textos que hacen antojar, a partir de sus propios platos.</p></div></div>
+</div></div></section>
+
+<section id="incluye" class="crema2"><div class="wrap incluye">
+<div><span class="eyebrow">Qué incluye</span><h2>Todo listo para copiar, pegar y usar hoy</h2>
+<div class="items">
+<div class="item"><span class="icono">{ICON["chat"]}</span><div><strong>50 prompts listos</strong><p>Menú y precios, redes sociales, WhatsApp, reseñas y manejo del equipo.</p></div></div>
+<div class="item"><span class="icono v">{ICON["rayo"]}</span><div><strong>3 automatizaciones gratuitas</strong><p>WhatsApp que responde solo, reservas automáticas y reseñas con código QR.</p></div></div>
+<div class="item"><span class="icono a">{ICON["hoja"]}</span><div><strong>Hoja de costeo de platos</strong><p>Calcula el costo de cada plato y le avisa qué precios revisar.</p></div></div>
+<div class="item"><span class="icono">{ICON["cal"]}</span><div><strong>Plan de 7 días</strong><p>Todo implementado en menos de una hora diaria.</p></div></div>
+</div></div>
+<div class="maqueta"><div class="foto"><img src="{foto(F["chef_decora"], 1000)}" alt="Chef decorando un plato" loading="lazy"></div>{LIBRO}<div class="sello"><span><b>USD 27</b>pago único</span></div></div>
+</div></section>
+
+<section class="oscura"><div class="wrap">
+<div class="centro"><span class="eyebrow" style="color:var(--azafran)">Cómo funciona</span><h2>De la compra al primer resultado, el mismo día</h2></div>
+<div class="pasos">
+<div class="paso"><h3>Reciba el kit</h3><p>Después del pago, la plataforma le da acceso inmediato a los archivos del kit.</p></div>
+<div class="paso"><h3>Complete su ficha</h3><p>Llene una sola vez la ficha de su negocio con su menú, precios y tono. Así la IA responde como usted.</p></div>
+<div class="paso"><h3>Copie, pegue y revise</h3><p>Pegue cada prompt en ChatGPT, Claude o Gemini gratis, revise el resultado y publíquelo.</p></div>
+</div></div></section>
+
+<section><div class="wrap">
+<div class="centro"><span class="eyebrow">Un ejemplo del kit</span><h2>Así de simple es un prompt</h2><p class="lead" style="margin-bottom:36px">Usted reemplaza lo que está entre corchetes y la IA hace el resto.</p></div>
+<div class="chat"><div class="chat-top"><i></i><i></i><i></i><span style="margin-left:8px">Su asistente de IA gratuito</span></div>
+<div class="burbuja"><small>Prompt 2.1 · Descripciones que venden</small>Escribe descripciones de máximo 25 palabras para estos platos: [lista]. Destaca ingredientes, textura y origen. Evita palabras vacías como "delicioso" o "exquisito".</div>
+</div><p class="nota">La IA puede equivocarse: revise siempre precios, alérgenos y datos antes de publicar.</p>
+</div></section>
+
+<section style="padding-top:0"><div class="wrap"><div class="mosaico">
+<img class="g" src="{foto(F["plato_vino"], 900)}" alt="Plato servido con copa de vino" loading="lazy">
+<img src="{foto(F["cocina_equipo"], 500)}" alt="Equipo cocinando" loading="lazy">
+<img src="{foto(F["parrilla"], 500)}" alt="Carne a la parrilla con arroz" loading="lazy">
+<img src="{foto(F["salon_calido"], 500)}" alt="Salón de restaurante" loading="lazy">
+<img src="{foto(F["mesa_compartir"], 500)}" alt="Plato para compartir" loading="lazy">
+</div>
+<div class="centro" style="margin-top:56px"><span class="eyebrow">Para quién es</span><h2>Para negocios de comida que quieren vender más sin contratar más personal</h2>
+<ul class="etiquetas"><li>Restaurantes</li><li>Cafeterías</li><li>Panaderías</li><li>Comidas rápidas</li><li>Cocinas ocultas</li></ul></div>
+</div></section>
+
+<section id="comprar" class="crema2"><div class="wrap"><div class="precio">
+<div class="foto"><img src="{foto(F["carne"], 1000)}" alt="Plato de carne con vegetales" loading="lazy"></div>
+<div class="info"><span class="eyebrow">Kit de IA para Restaurantes</span>
+<div class="monto">USD 27 <small>pago único</small></div>
+<ul class="lista-check"><li>50 prompts listos para copiar</li><li>3 automatizaciones gratuitas paso a paso</li><li>Hoja de costeo de platos (Excel)</li><li>Plan de implementación de 7 días</li><li>Funciona con las versiones gratuitas de ChatGPT, Claude o Gemini</li></ul>
+<a class="btn" href="{HOTMART}">Comprar ahora</a>
+<div class="garantia">{ICON["escudo"]}<span><strong>Garantía de 7 días.</strong> Si el kit no le sirve, le devolvemos el 100 % de su dinero.</span></div>
+<p class="alt">¿Compra desde fuera de Latinoamérica? <a href="{GUMROAD}">Pague con tarjeta internacional en Gumroad</a>.</p>
+</div></div></div></section>
+
+<section><div class="wrap"><div class="centro"><span class="eyebrow">Preguntas frecuentes</span><h2>Antes de comprar</h2></div>
+<div class="faq">
+<details><summary>¿Necesito saber de tecnología?</summary><p>No. Cada prompt se copia y se pega, y cada automatización viene explicada paso a paso.</p></details>
+<details><summary>¿Tengo que pagar alguna herramienta?</summary><p>No. El kit usa las versiones gratuitas de ChatGPT, Claude o Gemini, WhatsApp Business y una cuenta de Google.</p></details>
+<details><summary>¿Cómo recibo el kit?</summary><p>Al completar el pago, Hotmart (o Gumroad, si paga allí) le da acceso inmediato a los archivos.</p></details>
+<details><summary>¿Y si no me sirve?</summary><p>Tiene 7 días de garantía. Si el kit no le sirve, le devolvemos el 100 % de su dinero.</p></details>
+</div></div></section>
+
+<section id="guias" class="crema2"><div class="wrap">
+<span class="eyebrow">Guías gratuitas</span><h2>Aprenda a usar la IA en su restaurante</h2>
+<div class="guias">{guias}</div>
+</div></section>
+
+<section><div class="wrap"><div class="banda"><div><h2>¿Recomienda herramientas a restaurantes?</h2><p>Gane el 50 % de cada venta del kit con nuestro programa de afiliados en Hotmart.</p></div>
+<a class="btn btn-oro" href="afiliados.html">Conocer el programa</a></div></div></section>
+''' + pie(""))
+
+
+def afiliados():
+    return (head("Programa de afiliados · Atajo IA", "Gane el 50 % de cada venta recomendando el Kit de IA para Restaurantes.", "") +
+f'''<div class="hero" style="min-height:560px"><img src="{foto(F["cocina_equipo"], 2000)}" alt="Equipo cocinando en un restaurante">
+<div class="wrap"><span class="eyebrow" style="color:var(--azafran)">Programa de afiliados</span>
+<h1>Gane el <em>50 %</em> de cada venta</h1>
+<p>Recomiende el Kit de IA para Restaurantes a dueños de negocios de comida y reciba la mitad de cada venta. Hotmart registra sus ventas y le paga directamente.</p>
+<div class="botones"><a class="btn btn-oro" href="{AFILIADOS}">Afiliarme gratis</a></div></div></div>
+
+<section><div class="wrap">
+<div class="centro"><span class="eyebrow">Cómo funciona</span><h2>Tres pasos y empieza a recomendar</h2></div>
+<div class="trio">
+<div class="foto-card"><img src="{foto(F["mesero_pedido"], 800)}" alt="" loading="lazy"><div><h3>1. Afíliese gratis</h3><p>Use el botón de esta página para afiliarse en Hotmart. La aprobación es automática.</p></div></div>
+<div class="foto-card"><img src="{foto(F["chef_sonrie"], 800)}" alt="" loading="lazy"><div><h3>2. Reciba su enlace</h3><p>Obtiene su enlace único y los materiales de promoción listos para compartir.</p></div></div>
+<div class="foto-card"><img src="{foto(F["plato_morado"], 800)}" alt="" loading="lazy"><div><h3>3. Gane el 50 %</h3><p>Por cada venta en los 180 días siguientes a un clic suyo, recibe el 50 %.</p></div></div>
+</div></div></section>
+
+<section class="crema2"><div class="wrap">
+<span class="eyebrow">Ideal para</span><h2>Personas que ya hablan con dueños de restaurantes</h2>
+<ul class="etiquetas" style="justify-content:flex-start"><li>Consultores de marketing</li><li>Proveedores de restaurantes</li><li>Creadores de contenido gastronómico</li><li>Contadores de pymes</li><li>Escuelas de cocina</li></ul>
+<h2 style="margin-top:56px">Reglas del programa</h2>
+<div class="reglas">
+<div class="regla"><strong>Publicidad honesta</strong>No se permite publicidad engañosa ni prometer resultados de ventas.</div>
+<div class="regla"><strong>Marca protegida</strong>No se permite pujar por la marca "Atajo IA" en anuncios de búsqueda.</div>
+<div class="regla"><strong>Cero spam</strong>No se permite el envío de mensajes no solicitados.</div>
+</div>
+<div class="botones"><a class="btn" href="{AFILIADOS}">Afiliarme gratis en Hotmart</a></div>
+</div></section>
+''' + pie(""))
+
+
+def main():
+    arts = articulos()
+    (RAIZ / "index.html").write_text(index(arts), encoding="utf-8")
+    (RAIZ / "afiliados.html").write_text(afiliados(), encoding="utf-8")
+    for a in arts:
+        otros = [o for o in arts if o["slug"] != a["slug"]]
+        (RAIZ / "articulos" / f'{a["slug"]}.html').write_text(pagina_articulo(a, otros), encoding="utf-8")
+    print(f"Listo: index, afiliados y {len(arts)} artículos")
+
+
+if __name__ == "__main__":
+    main()
