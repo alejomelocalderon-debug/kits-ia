@@ -6,7 +6,7 @@ HOTMART = "https://pay.hotmart.com/R108737787C"
 GUMROAD = "https://alejo82.gumroad.com/l/bpneej"
 AFILIADOS = "https://affiliate.hotmart.com/affiliate-recruiting/view/7240K108737808"
 
-LOGO = ('<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#d9472b"/>'
+LOGO = ('<svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#d9472b"/>'
         '<path d="M9 26h22" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>'
         '<path d="M11 24a9 9 0 0 1 18 0" fill="#fff"/><circle cx="20" cy="13.2" r="1.8" fill="#fff"/>'
         '<path d="M29 9l1 2.4 2.4 1-2.4 1-1 2.4-1-2.4-2.4-1 2.4-1z" fill="#f2b134"/></svg>')
@@ -22,7 +22,7 @@ def head(titulo, desc, raiz, extra=""):
 <meta name="theme-color" content="#1c1714">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{raiz}style.css">
+<link rel="stylesheet" href="{raiz}style.css?v=2">
 {extra}</head>
 <body>
 <header class="top"><div class="wrap">
