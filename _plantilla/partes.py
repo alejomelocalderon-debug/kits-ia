@@ -5,6 +5,8 @@ def foto(i, w=1200): return U.format(i, w)
 HOTMART = "https://pay.hotmart.com/R108737787C"
 GUMROAD = "https://alejo82.gumroad.com/l/bpneej"
 AFILIADOS = "https://affiliate.hotmart.com/affiliate-recruiting/view/7240K108737808"
+PRECIO = "27"  # USD, debe coincidir con Hotmart y Gumroad
+CONTACTO = "info@kunamedios.com"  # servicio a la medida (elegido por Alejo, 3-dic-2026)
 
 LOGO = ('<svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#d9472b"/>'
         '<path d="M9 26h22" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>'
@@ -22,12 +24,12 @@ def head(titulo, desc, raiz, extra=""):
 <meta name="theme-color" content="#1c1714">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{raiz}style.css?v=2">
+<link rel="stylesheet" href="{raiz}style.css?v=3">
 {extra}</head>
 <body>
 <header class="top"><div class="wrap">
 <a class="logo" href="{raiz}index.html">{LOGO}Atajo IA</a>
-<nav class="menu"><a href="{raiz}index.html#incluye">Qué incluye</a><a href="{raiz}index.html#guias">Guías gratis</a><a href="{raiz}afiliados.html">Afiliados</a><a class="btn" href="{HOTMART}">Comprar el kit</a></nav>
+<nav class="menu"><a href="{raiz}index.html#incluye">Qué incluye</a><a href="{raiz}index.html#guias">Guías gratis</a><a href="{raiz}index.html#coleccion">Colección</a><a href="{raiz}afiliados.html">Afiliados</a><a class="btn" href="{HOTMART}">Comprar el kit</a></nav>
 </div></header>
 '''
 
@@ -41,7 +43,7 @@ def pie(raiz):
 </html>
 '''
 
-LIBRO = '<div class="libro" aria-hidden="true"><small>Atajo IA</small><b>Kit de IA para Restaurantes</b><span>50 prompts · 3 automatizaciones</span></div>'
+LIBRO = '<div class="libro" aria-hidden="true"><small>Atajo IA · Volumen 1</small><b>Kit de IA para Restaurantes</b><span>Volumen 1 · 109 prompts · 17 módulos</span></div>'
 
 # Fotos elegidas (Unsplash, licencia libre)
 F = {

@@ -10,7 +10,7 @@ la foto, el botón de copiar y la tarjeta del kit, y agrega la guía a la págin
 """
 import html, json, pathlib, re, sys
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
-from partes import F, foto, head, pie, LIBRO, HOTMART, GUMROAD, AFILIADOS
+from partes import F, foto, head, pie, LIBRO, HOTMART, GUMROAD, AFILIADOS, PRECIO, CONTACTO
 
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
 
@@ -85,9 +85,9 @@ f'''<div class="art-hero"><img src="{foto(a["foto"], 1600)}" alt="">
 <!--CUERPO-->
 {a["cuerpo"]}
 <!--/CUERPO-->
-<div class="cta-kit">{LIBRO}<div><h3>¿Quiere los 50 prompts completos y las 3 automatizaciones?</h3>
-<p>El Kit de IA para Restaurantes lo tiene todo listo para copiar y pegar, con hoja de costeo y plan de 7 días.</p>
-<a class="btn btn-oro" href="{HOTMART}">Ver el kit · USD 27</a></div></div>
+<div class="cta-kit">{LIBRO}<div><h3>¿Quiere el sistema completo para su restaurante?</h3>
+<p>El Kit de IA para Restaurantes · Volumen 1 reúne 109 prompts, 17 módulos, 5 automatizaciones gratuitas, casos prácticos y hoja de costeo y rentabilidad.</p>
+<a class="btn btn-oro" href="{HOTMART}">Ver el kit · USD {PRECIO}</a></div></div>
 </article></div>
 <section class="crema2" style="padding:64px 0"><div class="wrap"><h2>Más guías gratuitas</h2><div class="guias">{rel}</div></div></section>
 {COPIAR_JS}
@@ -95,21 +95,21 @@ f'''<div class="art-hero"><img src="{foto(a["foto"], 1600)}" alt="">
 
 
 def index(arts):
-    ld = ('{"@context":"https://schema.org","@type":"Product","name":"Kit de IA para Restaurantes","brand":"Atajo IA",'
-          '"description":"50 prompts y 3 automatizaciones gratuitas con IA para restaurantes.",'
+    ld = ('{"@context":"https://schema.org","@type":"Product","name":"Kit de IA para Restaurantes · Volumen 1","brand":"Atajo IA",'
+          '"description":"109 prompts, 17 módulos, 5 automatizaciones gratuitas, casos prácticos y hoja de costeo para restaurantes.",'
           f'"image":"{foto(F["hero"], 1200)}",'
-          '"offers":{"@type":"Offer","price":"27","priceCurrency":"USD","url":"' + HOTMART + '"}}')
+          '"offers":{"@type":"Offer","price":"' + PRECIO + '","priceCurrency":"USD","url":"' + HOTMART + '"}}')
     guias = "".join(tarjeta_guia(a, "") for a in arts)
     ch = ICON["check"]
     return (head("Kit de IA para Restaurantes · Atajo IA",
-                 "50 prompts listos y 3 automatizaciones gratuitas para que su restaurante responda WhatsApp, consiga reseñas y publique en redes con inteligencia artificial.",
+                 "Volumen 1: 109 prompts, 17 módulos y 5 automatizaciones gratuitas para que su restaurante venda más, atienda mejor y controle sus costos con inteligencia artificial.",
                  "", f'<script type="application/ld+json">{ld}</script>\n') +
 f'''<div class="hero"><img src="{foto(F["hero"], 2000)}" alt="Chef cocinando con fuego en la cocina de un restaurante" fetchpriority="high">
 <div class="wrap">
-<span class="eyebrow" style="color:var(--azafran)">Kit de IA para Restaurantes</span>
+<span class="eyebrow" style="color:var(--azafran)">Kit de IA para Restaurantes · Volumen 1</span>
 <h1>Usted cocina. <em>La inteligencia artificial</em> atiende lo demás.</h1>
-<p>50 prompts listos para copiar y 3 automatizaciones paso a paso para responder WhatsApp al instante, conseguir más reseñas en Google y publicar todo el mes en redes. Sin saber de tecnología y sin pagar herramientas.</p>
-<div class="botones"><a class="btn" href="{HOTMART}">Quiero el kit por USD 27</a><a class="btn btn-sec" href="#incluye">Ver qué incluye</a></div>
+<p>Un manual de trabajo de 17 módulos con 109 prompts listos, 5 automatizaciones paso a paso, casos prácticos y listas de verificación para vender más, responder WhatsApp al instante, cuidar su reputación y controlar sus costos. Sin saber de tecnología y sin pagar herramientas.</p>
+<div class="botones"><a class="btn" href="{HOTMART}">Quiero el kit por USD {PRECIO}</a><a class="btn btn-sec" href="#incluye">Ver qué incluye</a></div>
 <ul class="chips"><li>{ch}Funciona con ChatGPT, Claude o Gemini gratis</li><li>{ch}Acceso inmediato</li><li>{ch}Garantía de 7 días</li></ul>
 </div></div>
 
@@ -124,14 +124,14 @@ f'''<div class="hero"><img src="{foto(F["hero"], 2000)}" alt="Chef cocinando con
 </div></div></section>
 
 <section id="incluye" class="crema2"><div class="wrap incluye">
-<div><span class="eyebrow">Qué incluye</span><h2>Todo listo para copiar, pegar y usar hoy</h2>
+<div><span class="eyebrow">Qué incluye</span><h2>Un sistema completo, listo para usar hoy</h2>
 <div class="items">
-<div class="item"><span class="icono">{ICON["chat"]}</span><div><strong>50 prompts listos</strong><p>Menú y precios, redes sociales, WhatsApp, reseñas y manejo del equipo.</p></div></div>
-<div class="item"><span class="icono v">{ICON["rayo"]}</span><div><strong>3 automatizaciones gratuitas</strong><p>WhatsApp que responde solo, reservas automáticas y reseñas con código QR.</p></div></div>
-<div class="item"><span class="icono a">{ICON["hoja"]}</span><div><strong>Hoja de costeo de platos</strong><p>Calcula el costo de cada plato y le avisa qué precios revisar.</p></div></div>
-<div class="item"><span class="icono">{ICON["cal"]}</span><div><strong>Plan de 7 días</strong><p>Todo implementado en menos de una hora diaria.</p></div></div>
+<div class="item"><span class="icono">{ICON["chat"]}</span><div><strong>109 prompts en 17 módulos</strong><p>Carta y precios, redes, WhatsApp, reseñas, servicio, cocina, equipo, números y marketing local.</p></div></div>
+<div class="item"><span class="icono v">{ICON["rayo"]}</span><div><strong>5 automatizaciones gratuitas</strong><p>WhatsApp que responde solo, reservas, reseñas con QR, carta digital y reporte semanal de ventas.</p></div></div>
+<div class="item"><span class="icono a">{ICON["hoja"]}</span><div><strong>Hoja de costeo y rentabilidad</strong><p>Costeo de platos, ingeniería de menú, punto de equilibrio, inventario y ventas semanales.</p></div></div>
+<div class="item"><span class="icono">{ICON["cal"]}</span><div><strong>Plan de 30 días, casos y checklists</strong><p>3 casos prácticos, 15 listas de verificación y un plan de una hora diaria.</p></div></div>
 </div></div>
-<div class="maqueta"><div class="foto"><img src="{foto(F["chef_decora"], 1000)}" alt="Chef decorando un plato" loading="lazy"></div>{LIBRO}<div class="sello"><span><b>USD 27</b>pago único</span></div></div>
+<div class="maqueta"><div class="foto"><img src="{foto(F["chef_decora"], 1000)}" alt="Chef decorando un plato" loading="lazy"></div>{LIBRO}<div class="sello"><span><b>USD {PRECIO}</b>pago único</span></div></div>
 </div></section>
 
 <section class="oscura"><div class="wrap">
@@ -145,7 +145,7 @@ f'''<div class="hero"><img src="{foto(F["hero"], 2000)}" alt="Chef cocinando con
 <section><div class="wrap">
 <div class="centro"><span class="eyebrow">Un ejemplo del kit</span><h2>Así de simple es un prompt</h2><p class="lead" style="margin-bottom:36px">Usted reemplaza lo que está entre corchetes y la IA hace el resto.</p></div>
 <div class="chat"><div class="chat-top"><i></i><i></i><i></i><span style="margin-left:8px">Su asistente de IA gratuito</span></div>
-<div class="burbuja"><small>Prompt 2.1 · Descripciones que venden</small>Escribe descripciones de máximo 25 palabras para estos platos: [lista]. Destaca ingredientes, textura y origen. Evita palabras vacías como "delicioso" o "exquisito".</div>
+<div class="burbuja"><small>Prompt 3.3 · Costeo de un plato</small>Actúa como jefe de costos de un restaurante. Calcula el costo por porción de este plato. Ingredientes con cantidad usada por porción, presentación de compra y precio de compra: [lista]. Muestra el cálculo en una tabla, suma el total, calcula el porcentaje de costo si el precio de venta sin impuestos es [precio] y dime si está por encima de [porcentaje objetivo] %.</div>
 </div><p class="nota">La IA puede equivocarse: revise siempre precios, alérgenos y datos antes de publicar.</p>
 </div></section>
 
@@ -162,19 +162,35 @@ f'''<div class="hero"><img src="{foto(F["hero"], 2000)}" alt="Chef cocinando con
 
 <section id="comprar" class="crema2"><div class="wrap"><div class="precio">
 <div class="foto"><img src="{foto(F["carne"], 1000)}" alt="Plato de carne con vegetales" loading="lazy"></div>
-<div class="info"><span class="eyebrow">Kit de IA para Restaurantes</span>
-<div class="monto">USD 27 <small>pago único</small></div>
-<ul class="lista-check"><li>50 prompts listos para copiar</li><li>3 automatizaciones gratuitas paso a paso</li><li>Hoja de costeo de platos (Excel)</li><li>Plan de implementación de 7 días</li><li>Funciona con las versiones gratuitas de ChatGPT, Claude o Gemini</li></ul>
+<div class="info"><span class="eyebrow">Kit de IA para Restaurantes · Volumen 1</span>
+<div class="monto">USD {PRECIO} <small>pago único</small></div>
+<ul class="lista-check"><li>Manual de 17 módulos con 109 prompts listos para copiar</li><li>5 automatizaciones gratuitas paso a paso</li><li>3 casos prácticos y 15 listas de verificación</li><li>Hoja de costeo y rentabilidad (Excel)</li><li>Plan de implementación de 30 días</li><li>Funciona con las versiones gratuitas de ChatGPT, Claude o Gemini</li></ul>
 <a class="btn" href="{HOTMART}">Comprar ahora</a>
 <div class="garantia">{ICON["escudo"]}<span><strong>Garantía de 7 días.</strong> Si el kit no le sirve, le devolvemos el 100 % de su dinero.</span></div>
 <p class="alt">¿Compra desde fuera de Latinoamérica? <a href="{GUMROAD}">Pague con tarjeta internacional en Gumroad</a>.</p>
 </div></div></div></section>
+
+<section id="coleccion" class="oscura"><div class="wrap">
+<div class="centro"><span class="eyebrow" style="color:var(--azafran)">La colección</span><h2>Este es el Volumen 1. Vienen más.</h2>
+<p class="lead">Cada volumen profundiza en una etapa del crecimiento de su restaurante. Quien compra el Volumen 1 recibe la noticia de cada lanzamiento en su correo.</p></div>
+<div class="coleccion">
+<div class="vol on"><small>Disponible</small><b>01</b><h3>Bases</h3><p>Método, carta y precios, atención, reputación, cocina, equipo y números.</p></div>
+<div class="vol"><small>Próximamente</small><b>02</b><h3>Ventas y crecimiento digital</h3><p>Asistentes de IA para pedidos, publicidad con presupuestos pequeños y venta directa.</p></div>
+<div class="vol"><small>Próximamente</small><b>03</b><h3>Operación inteligente y finanzas</h3><p>Costeo avanzado, inventario automatizado, tableros y proyecciones.</p></div>
+<div class="vol"><small>Próximamente</small><b>04</b><h3>Escalar</h3><p>Nuevas sedes, marcas virtuales, estándares y preparación para franquiciar.</p></div>
+</div>
+<div class="medida"><div><span class="eyebrow" style="color:var(--azafran)">Servicio a la medida</span><h3>¿Prefiere que lo hagamos por usted?</h3>
+<p>Diseñamos un kit exclusivo para su restaurante a partir de su carta, sus costos y sus metas: prompts adaptados, costeo de su carta, calendario de contenido con sus platos y plan de 90 días.</p></div>
+<a class="btn btn-oro" href="mailto:{CONTACTO}?subject=Kit%20a%20la%20medida">Escribir a {CONTACTO}</a></div>
+</div></section>
 
 <section><div class="wrap"><div class="centro"><span class="eyebrow">Preguntas frecuentes</span><h2>Antes de comprar</h2></div>
 <div class="faq">
 <details><summary>¿Necesito saber de tecnología?</summary><p>No. Cada prompt se copia y se pega, y cada automatización viene explicada paso a paso.</p></details>
 <details><summary>¿Tengo que pagar alguna herramienta?</summary><p>No. El kit usa las versiones gratuitas de ChatGPT, Claude o Gemini, WhatsApp Business y una cuenta de Google.</p></details>
 <details><summary>¿Cómo recibo el kit?</summary><p>Al completar el pago, Hotmart (o Gumroad, si paga allí) le da acceso inmediato a los archivos.</p></details>
+<details><summary>¿Habrá más volúmenes?</summary><p>Sí. Los volúmenes 2, 3 y 4 están en preparación y serán más extensos y especializados. Le avisaremos de cada lanzamiento al correo de su compra.</p></details>
+<details><summary>¿Pueden hacer un kit solo para mi restaurante?</summary><p>Sí. Escríbanos a <a href="mailto:{CONTACTO}?subject=Kit%20a%20la%20medida">{CONTACTO}</a> con el nombre de su restaurante, su ciudad y lo que quiere mejorar, y le enviaremos una propuesta.</p></details>
 <details><summary>¿Y si no me sirve?</summary><p>Tiene 7 días de garantía. Si el kit no le sirve, le devolvemos el 100 % de su dinero.</p></details>
 </div></div></section>
 
