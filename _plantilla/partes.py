@@ -5,7 +5,7 @@ def foto(i, w=1200): return U.format(i, w)
 HOTMART = "https://pay.hotmart.com/R108737787C"
 GUMROAD = "https://alejo82.gumroad.com/l/bpneej"
 AFILIADOS = "https://affiliate.hotmart.com/affiliate-recruiting/view/7240K108737808"
-PRECIO = "79"  # USD, debe coincidir con Hotmart y Gumroad
+PRECIO = "27"  # USD, debe coincidir con Hotmart y Gumroad
 CONTACTO = "info@kunamedios.com"  # servicio a la medida (elegido por Alejo, 3-dic-2026)
 
 LOGO = ('<svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#d9472b"/>'
