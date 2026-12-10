@@ -21,6 +21,8 @@ ARTS = {
  "responder-resenas-google": ("atencion_mesa", "Reseñas"),
  "temporada-navidad-fin-de-ano-restaurante": ("linternas", "Temporada"),
  "costo-de-platos-con-ia": ("chef_decora", "Costos"),
+ "instagram-restaurante-con-ia": ("plato_morado", "Redes"),
+ "enero-temporada-baja-restaurante": ("salon_calido", "Temporada"),
 }
 ROTACION = ["plato_vino", "cocina_equipo", "parrilla", "carne", "salon_calido", "mesa_compartir", "chef_humo", "arepa"]
 
