@@ -193,6 +193,9 @@ f'''<div class="hero"><img src="{foto(F["hero"], 2000)}" alt="Chef cocinando con
 <details><summary>¿Y si no me sirve?</summary><p>Tiene 7 días de garantía. Si el kit no le sirve, le devolvemos el 100 % de su dinero.</p></details>
 </div></div></section>
 
+<section style="padding-top:0"><div class="wrap"><div class="banda"><div><h2>¿Prefiere probar primero?</h2><p>Descargue gratis 10 prompts del Volumen 1 para su restaurante, sin registro.</p></div>
+<a class="btn btn-oro" href="guia-gratis.html">Descargar la guía gratis</a></div></div></section>
+
 <section id="guias" class="crema2"><div class="wrap">
 <span class="eyebrow">Guías gratuitas</span><h2>Aprenda a usar la IA en su restaurante</h2>
 <div class="guias">{guias}</div>
@@ -233,10 +236,32 @@ f'''<div class="hero" style="min-height:560px"><img src="{foto(F["cocina_equipo"
 ''' + pie(""))
 
 
+def guia_gratis():
+    return (head("Guía gratis: 10 prompts de IA para restaurantes · Atajo IA",
+                 "Descargue gratis 10 instrucciones listas para ChatGPT o Gemini: publicaciones del menú, respuestas a reseñas de Google y costo de un plato en minutos.", "") +
+f'''<div class="hero" style="min-height:560px"><img src="{foto(F["chef_sonrie"], 2000)}" alt="Chef sonriendo en la cocina de un restaurante">
+<div class="wrap"><span class="eyebrow" style="color:var(--azafran)">Guía gratuita · PDF</span>
+<h1>10 prompts de IA <em>gratis</em> para su restaurante</h1>
+<p>Instrucciones listas para copiar en ChatGPT o Gemini, en su versión gratuita: publicaciones del menú, respuestas a reseñas de Google, mensajes de WhatsApp y el costo de un plato en minutos. Sin registro y sin datos de pago.</p>
+<div class="botones"><a class="btn btn-oro" href="guia-gratis-10-prompts-restaurantes.pdf" download>Descargar la guía gratis</a><a class="btn btn-sec" href="index.html">Ver el kit completo</a></div></div></div>
+
+<section><div class="wrap"><div class="centro"><span class="eyebrow">Cómo usarla</span><h2>Tres pasos, cinco minutos</h2></div>
+<div class="pasos">
+<div class="paso"><h3>Descárguela</h3><p>Es un PDF corto que puede abrir en el celular o en el computador.</p></div>
+<div class="paso"><h3>Copie un prompt</h3><p>Péguelo en ChatGPT o Gemini y cambie lo que está entre corchetes por los datos de su negocio.</p></div>
+<div class="paso"><h3>Revise y use</h3><p>Revise siempre precios, alérgenos y datos antes de publicar o enviar.</p></div>
+</div></div></section>
+
+<section class="crema2"><div class="wrap"><div class="banda"><div><h2>¿Quiere los 109 prompts?</h2><p>Estos 10 salen del Kit de IA para Restaurantes · Volumen 1: 17 módulos, 5 automatizaciones gratuitas, hoja de costeo y plan de 30 días. USD {PRECIO}, con garantía de 7 días.</p></div>
+<a class="btn" href="{HOTMART}">Quiero el kit completo</a></div></div></section>
+''' + pie(""))
+
+
 def main():
     arts = articulos()
     (RAIZ / "index.html").write_text(index(arts), encoding="utf-8")
     (RAIZ / "afiliados.html").write_text(afiliados(), encoding="utf-8")
+    (RAIZ / "guia-gratis.html").write_text(guia_gratis(), encoding="utf-8")
     for a in arts:
         otros = [o for o in arts if o["slug"] != a["slug"]]
         (RAIZ / "articulos" / f'{a["slug"]}.html').write_text(pagina_articulo(a, otros), encoding="utf-8")
