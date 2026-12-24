@@ -23,6 +23,8 @@ ARTS = {
  "costo-de-platos-con-ia": ("chef_decora", "Costos"),
  "instagram-restaurante-con-ia": ("plato_morado", "Redes"),
  "enero-temporada-baja-restaurante": ("salon_calido", "Temporada"),
+ "capacitar-personal-restaurante-con-ia": ("cocina_equipo", "Equipo"),
+ "carta-digital-qr-restaurante": ("mesero_pedido", "Carta digital"),
 }
 ROTACION = ["plato_vino", "cocina_equipo", "parrilla", "carne", "salon_calido", "mesa_compartir", "chef_humo", "arepa"]
 
