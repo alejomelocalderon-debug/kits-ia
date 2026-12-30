@@ -160,6 +160,9 @@ section{padding:88px 0}
 footer{background:var(--tinta);color:#bfb2a3;padding:48px 0;font-size:14px}
 footer .wrap{display:flex;flex-wrap:wrap;gap:16px 40px;justify-content:space-between}
 footer a{color:#f4ebdf}
+footer .hecho-por{align-items:center;justify-content:flex-start;gap:12px;margin-top:28px;padding-top:20px;font-size:13px;position:relative}
+footer .hecho-por:before{content:"";position:absolute;top:0;left:20px;right:20px;border-top:1px solid rgba(244,235,223,.14)}
+.hecho-por img{height:24px;width:auto;max-width:130px;object-fit:contain}
 
 /* Artículos */
 .art-hero{position:relative;color:#fff;background:#2a1a12;overflow:hidden}

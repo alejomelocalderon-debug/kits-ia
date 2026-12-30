@@ -1,4 +1,6 @@
 # Piezas comunes del sitio Atajo IA (las usa construir.py)
+import pathlib
+
 U = "https://images.unsplash.com/photo-{}?auto=format&fit=crop&w={}&q=70"
 def foto(i, w=1200): return U.format(i, w)
 
@@ -13,6 +15,19 @@ LOGO = ('<svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><cir
         '<path d="M11 24a9 9 0 0 1 18 0" fill="#fff"/><circle cx="20" cy="13.2" r="1.8" fill="#fff"/>'
         '<path d="M29 9l1 2.4 2.4 1-2.4 1-1 2.4-1-2.4-2.4-1 2.4-1z" fill="#f2b134"/></svg>')
 
+# Sello "Producto creado por KUNA Medios" (pedido por Alejo, 26-dic-2026; KUNA siempre con K).
+# Usa solo el logo oficial, guardado como marca/kuna-medios.svg, .png o .webp. No recrearlo.
+# Mientras el archivo no exista, el sello no se muestra.
+_RAIZ = pathlib.Path(__file__).resolve().parent.parent
+LOGO_KUNA = next((f"marca/kuna-medios.{e}" for e in ("svg", "png", "webp")
+                  if (_RAIZ / f"marca/kuna-medios.{e}").exists()), None)
+
+def sello(raiz):
+    if not LOGO_KUNA:
+        return ""
+    return (f'<div class="wrap hecho-por"><span>Producto creado por KUNA Medios</span>'
+            f'<img src="{raiz}{LOGO_KUNA}" alt="" loading="lazy"></div>\n')
+
 def head(titulo, desc, raiz, extra=""):
     return f'''<!doctype html>
 <html lang="es">
@@ -24,7 +39,7 @@ def head(titulo, desc, raiz, extra=""):
 <meta name="theme-color" content="#1c1714">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{raiz}style.css?v=4">
+<link rel="stylesheet" href="{raiz}style.css?v=5">
 {extra}</head>
 <body>
 <header class="top"><div class="wrap">
@@ -38,7 +53,8 @@ def pie(raiz):
 <div><a class="logo" href="{raiz}index.html" style="color:#fff">{LOGO}Atajo IA</a><p>Kits de inteligencia artificial para restaurantes y negocios de comida.</p></div>
 <div><p><a href="{raiz}index.html#guias">Guías gratuitas</a><br><a href="{raiz}afiliados.html">Programa de afiliados</a><br><a href="{HOTMART}">Comprar el kit</a></p></div>
 <div><p>© 2026 Atajo IA. Los pagos y la entrega son procesados por Hotmart y Gumroad.<br>Fotografías: <a href="https://unsplash.com/es/licencia">Unsplash</a> (licencia libre).</p></div>
-</div></footer>
+</div>
+{sello(raiz)}</footer>
 </body>
 </html>
 '''
