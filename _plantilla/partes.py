@@ -16,7 +16,7 @@ LOGO = ('<svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><cir
         '<path d="M29 9l1 2.4 2.4 1-2.4 1-1 2.4-1-2.4-2.4-1 2.4-1z" fill="#f2b134"/></svg>')
 
 # Sello "Producto creado por KUNA Medios" (pedido por Alejo, 26-dic-2026; KUNA siempre con K).
-# Usa solo el logo oficial, guardado como marca/kuna-medios.svg, .png o .webp. No recrearlo.
+# Usa solo el logo oficial para fondo oscuro (kunamedios.com/assets/img/logo-negativo.png), guardado como marca/kuna-medios.svg, .png o .webp. No recrearlo.
 # Mientras el archivo no exista, el sello no se muestra.
 _RAIZ = pathlib.Path(__file__).resolve().parent.parent
 LOGO_KUNA = next((f"marca/kuna-medios.{e}" for e in ("svg", "png", "webp")
@@ -26,7 +26,7 @@ def sello(raiz):
     if not LOGO_KUNA:
         return ""
     return (f'<div class="wrap hecho-por"><span>Producto creado por KUNA Medios</span>'
-            f'<img src="{raiz}{LOGO_KUNA}" alt="" loading="lazy"></div>\n')
+            f'<a href="https://kunamedios.com"><img src="{raiz}{LOGO_KUNA}" alt="KUNA Medios" loading="lazy"></a></div>\n')
 
 def head(titulo, desc, raiz, extra=""):
     return f'''<!doctype html>
